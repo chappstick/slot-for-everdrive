@@ -1,0 +1,105 @@
+diff --git a/src/gba/bios.c b/src/gba/bios.c
+index 321104e..b6a82a5 100644
+--- a/src/gba/bios.c
++++ b/src/gba/bios.c
+@@ -408,7 +408,9 @@ static int32_t _Sqrt(uint32_t x, uint32_t* cycles) {
+ 	return bound;
+ }
+ 
++int edm_hard;
+ void GBASwi16(struct ARMCore* cpu, int immediate) {
++	if (immediate == 0x26) edm_hard = 1;
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	mLOG(GBA_BIOS, DEBUG, "SWI: %02X r0: %08X r1: %08X r2: %08X r3: %08X",
+ 	    immediate, cpu->gprs[0], cpu->gprs[1], cpu->gprs[2], cpu->gprs[3]);
+diff --git a/src/gba/dma.c b/src/gba/dma.c
+index 0914c90..4071560 100644
+--- a/src/gba/dma.c
++++ b/src/gba/dma.c
+@@ -256,6 +256,7 @@ void GBADMAUpdate(struct GBA* gba) {
+ 	}
+ }
+ 
++extern int edm_on;
+ void GBADMAService(struct GBA* gba, int number, struct GBADMA* info) {
+ 	struct GBAMemory* memory = &gba->memory;
+ 	struct ARMCore* cpu = gba->cpu;
+@@ -294,14 +295,14 @@ void GBADMAService(struct GBA* gba, int number, struct GBADMA* info) {
+ 		cpu->memory.store32(cpu, dest, info->latch, 0);
+ 		gba->bus = info->latch;
+ 	} else {
+-		if (sourceRegion == GBA_REGION_ROM2_EX && (memory->savedata.type == GBA_SAVEDATA_EEPROM || memory->savedata.type == GBA_SAVEDATA_EEPROM512)) {
++		if (!edm_on && sourceRegion == GBA_REGION_ROM2_EX && (memory->savedata.type == GBA_SAVEDATA_EEPROM || memory->savedata.type == GBA_SAVEDATA_EEPROM512)) {
+ 			info->latch = GBASavedataReadEEPROM(&memory->savedata);
+ 			info->latch |= info->latch << 16;
+ 		} else if (source >= GBA_BASE_EWRAM) {
+ 			info->latch = cpu->memory.load16(cpu, source, 0);
+ 			info->latch |= info->latch << 16;
+ 		}
+-		if (UNLIKELY(destRegion == GBA_REGION_ROM2_EX)) {
++		if (!edm_on && UNLIKELY(destRegion == GBA_REGION_ROM2_EX)) {
+ 			if (memory->savedata.type == GBA_SAVEDATA_AUTODETECT) {
+ 				mLOG(GBA_MEM, INFO, "Detected EEPROM savegame");
+ 				GBASavedataInitEEPROM(&memory->savedata);
+diff --git a/src/gba/memory.c b/src/gba/memory.c
+index aa01fdc..af60906 100644
+--- a/src/gba/memory.c
++++ b/src/gba/memory.c
+@@ -440,6 +440,9 @@ static void GBASetActiveRegion(struct ARMCore* cpu, uint32_t address) {
+ 	value |= value << 8; \
+ 	value |= value << 16;
+ 
++#include "edm.inc"
++#define ISCART(a) (edm_on && (a) >= 0x08000000 && (a) < 0x10000000)
++
+ uint32_t GBALoadBad(struct ARMCore* cpu) {
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	uint32_t value = 0;
+@@ -474,6 +477,7 @@ uint32_t GBALoadBad(struct ARMCore* cpu) {
+ }
+ 
+ uint32_t GBALoad32(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
++	if (ISCART(address)) { uint32_t edv; if (edm_load(cpu, address, 4, &edv)) { if (cycleCounter) *cycleCounter += 6; return edv; } }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	uint32_t value = 0;
+@@ -533,6 +537,7 @@ uint32_t GBALoad32(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
+ }
+ 
+ uint32_t GBALoad16(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
++	if (ISCART(address)) { uint32_t edv; if (edm_load(cpu, address, 2, &edv)) { if (cycleCounter) *cycleCounter += 6; return edv; } }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	uint32_t value = 0;
+@@ -648,6 +653,7 @@ uint32_t GBALoad16(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
+ }
+ 
+ uint32_t GBALoad8(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
++	if (ISCART(address)) { uint32_t edv; if (edm_load(cpu, address, 1, &edv)) { if (cycleCounter) *cycleCounter += 6; return edv; } }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	uint32_t value = 0;
+@@ -823,6 +829,7 @@ uint32_t GBALoad8(struct ARMCore* cpu, uint32_t address, int* cycleCounter) {
+ 	mLOG(GBA_MEM, GAME_ERROR, "Bad memory Store32: 0x%08X", address);
+ 
+ void GBAStore32(struct ARMCore* cpu, uint32_t address, int32_t value, int* cycleCounter) {
++	if (ISCART(address) && edm_store(cpu, address, 4, value)) { if (cycleCounter) *cycleCounter += 6; return; }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	int wait = 0;
+@@ -875,6 +882,7 @@ void GBAStore32(struct ARMCore* cpu, uint32_t address, int32_t value, int* cycle
+ }
+ 
+ void GBAStore16(struct ARMCore* cpu, uint32_t address, int16_t value, int* cycleCounter) {
++	if (ISCART(address) && edm_store(cpu, address, 2, value)) { if (cycleCounter) *cycleCounter += 6; return; }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	int wait = 0;
+@@ -1020,6 +1028,7 @@ void GBAStore16(struct ARMCore* cpu, uint32_t address, int16_t value, int* cycle
+ }
+ 
+ void GBAStore8(struct ARMCore* cpu, uint32_t address, int8_t value, int* cycleCounter) {
++	if (ISCART(address) && edm_store(cpu, address, 1, value)) { if (cycleCounter) *cycleCounter += 6; return; }
+ 	struct GBA* gba = (struct GBA*) cpu->master;
+ 	struct GBAMemory* memory = &gba->memory;
+ 	int wait = 0;

@@ -1,0 +1,15 @@
+build/
+out/
+mgba/
+__pycache__/
+*.pyc
+test/g/
+test/hold/
+test/run
+test/*.img
+test/*.bin
+test/*.elf
+test/*.ppm
+test/*.png
+test/gs_.s
+.DS_Store

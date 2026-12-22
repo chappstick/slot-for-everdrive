@@ -1,0 +1,1 @@
+D=$(grep -m1 -oP 'DEFINES = \K.*' ../mgba/b/build.ninja); eval gcc -O2 -w run.c $D -flto=auto -I../mgba/include -I../mgba/b/include -I../mgba/src -o run ../mgba/b/libmgba.a -lm -lpthread 2>&1 | grep -v lto

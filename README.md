@@ -1,0 +1,70 @@
+# slot for EverDrive
+
+An **unofficial** port of [slot. advance](https://github.com/FrankieT19/slot-advance) to the
+**EverDrive GBA Mini / X5 Mini**, which slot. advance itself does not support. It replaces the
+stock menu with a shelf of cartridges with label art, favourites and themes.
+
+slot. is by Brandon Kowalski and contributors, with art by Markus. slot. advance is by FrankieT19.
+The EverDrive Mini hardware code comes from Warp Drive by Sergio Ayala. See [CREDITS.md](CREDITS.md).
+
+> **Experimental. Back up your SD card first.** Please do not send bug reports about this port to
+> the original authors.
+
+## Status
+
+| | |
+|---|---|
+| X5 Mini in an Analogue Pocket (firmware 3.0) | Boots, launches games, one game's save confirmed after power-off |
+| Original GBA, SP, Micro, DS | Not tested |
+| SRAM, Flash 64/128 KB, EEPROM 512 B/8 KB, 32 MB games | Pass in an emulator with a model of the cartridge |
+| Older full-size EverDrive GBA X5 | Not tested |
+| EverDrive GBA Pro | Do not use this. Use the official slot. advance build |
+
+## Install
+
+1. Turn the console on once with your current menu so it stores your last save, then turn it off.
+2. Copy your whole SD card to a computer.
+3. Copy [`SD_CARD/GBASYS/GBAOS.gba`](SD_CARD/GBASYS/GBAOS.gba) into the card's `GBASYS` folder, replacing the
+   file there. Do not replace the whole folder: your saves are in `GBASYS/save`.
+4. Put games in `Games/GBA`, `Games/GB` and `Games/GBC`. Saves are matched by file name.
+5. Test with a game you do not care about: save, power off, power on, wait for the shelf, check the save.
+
+The card must be FAT32. To go back, restore your original `GBASYS/GBAOS.gba`.
+
+**Analogue Pocket:** update its firmware first. Krikzz reported some units corrupting EverDrive files,
+and Analogue changed the cartridge timing in 2.6.0.
+
+## Good to know
+
+- Saves reach the card the **next time you turn the console on**. Wait for the shelf before removing the card.
+- Turn the power off to leave a game. There is no in-game menu, hold-to-return or cheats.
+- GB/GBC games need a Goomba-family emulator as `GBASYS/emu/gb.gba` and `gbc.gba`. None is included.
+- Press B on a GBA game to choose its save type or turn on its clock.
+- Up to 512 games per shelf; file names must be under 100 characters.
+- *Settings > About* shows "SD retries" if any SD read or write had to be repeated. It should not appear.
+
+## Label art
+
+Choose labels with [Cart Studio](https://studio.slot-cfw.fyi/), then convert its `Labels` folder or ZIP:
+
+```sh
+pip install pillow
+python3 tools/make_labels.py Labels.zip out
+```
+
+Copy the folders in `out/SYSTEM/SLOT` to `SYSTEM/SLOT` on the card. No label art is included here.
+
+## Build
+
+Needs Python 3 and `arm-none-eabi-gcc` with newlib (built with 13.2; devkitPro is not needed).
+
+```sh
+python3 platform/everdrive-mini/build.py build
+```
+
+`build/GBAOS.gba` is the menu. [docs/NOTES.md](docs/NOTES.md) covers the design and what real hardware taught us.
+`test/` holds the emulator model of the cartridge.
+
+## Licence
+
+GPL-3.0-or-later, with third-party parts under their own licences in `licenses/`. No warranty.
