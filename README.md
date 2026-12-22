@@ -9,8 +9,18 @@ The EverDrive Mini hardware code comes from Warp Drive by Sergio Ayala. See [CRE
 
 **Made with the help of [Claude Code](https://claude.com/claude-code).**
 
-> **Experimental. Back up your SD card first.** Please do not send bug reports about this port to
-> the original authors.
+> [!WARNING]
+> **Make a backup before you try this.** This is experimental and could damage or lose your saves.
+>
+> 1. Turn the console on once with your current menu, so it stores your last save. Turn it off.
+> 2. Copy your **whole SD card** to a computer, including the `GBASYS` folder. Your saves are in
+>    `GBASYS/save`, and your original menu is `GBASYS/GBAOS.gba`.
+> 3. Open the copy and check that the files are there.
+>
+> Better still, try it on a **spare SD card** and keep your original card as it is. Do not put the original
+> card back in the cartridge until it is backed up: the stock menu may write the cartridge's current save to it.
+
+Please do not send bug reports about this port to the original authors.
 
 ## Status
 
@@ -24,12 +34,11 @@ The EverDrive Mini hardware code comes from Warp Drive by Sergio Ayala. See [CRE
 
 ## Install
 
-1. Turn the console on once with your current menu so it stores your last save, then turn it off.
-2. Copy your whole SD card to a computer.
-3. Copy [`SD_CARD/GBASYS/GBAOS.gba`](SD_CARD/GBASYS/GBAOS.gba) into the card's `GBASYS` folder, replacing the
+1. **Make a backup**, as described at the top of this page.
+2. Copy [`SD_CARD/GBASYS/GBAOS.gba`](SD_CARD/GBASYS/GBAOS.gba) into the card's `GBASYS` folder, replacing the
    file there. Do not replace the whole folder: your saves are in `GBASYS/save`.
-4. Put games in `Games/GBA`, `Games/GB` and `Games/GBC`. Saves are matched by file name.
-5. Test with a game you do not care about: save, power off, power on, wait for the shelf, check the save.
+3. Put games in `Games/GBA`, `Games/GB` and `Games/GBC`. Saves are matched by file name.
+4. Test with a game you do not care about: save, power off, power on, wait for the shelf, check the save.
 
 The card must be FAT32. To go back, restore your original `GBASYS/GBAOS.gba`.
 
