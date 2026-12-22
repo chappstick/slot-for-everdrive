@@ -1,4 +1,4 @@
-slot. advance v1.4 - UNOFFICIAL EverDrive GBA Mini / X5 port, test 5
+slot. advance v1.4 - UNOFFICIAL EverDrive GBA Mini / X5 port, test 6
 
 Not made or supported by the slot. advance, Warp Drive or EverDrive authors.
 Experimental. It has run on one X5 Mini in an Analogue Pocket, where one game's

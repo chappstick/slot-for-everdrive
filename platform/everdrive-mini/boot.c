@@ -13,7 +13,7 @@ extern const unsigned char __tail_lma[];
 #define IMAGE ((const volatile uint32_t *)0x080000F0)
 #define SCREEN ((volatile unsigned short *)0x06000000)
 #define SELF "/GBASYS/GBAOS.gba"
-static FATFS volume;
+FATFS mini_volume;
 
 void mini_clear(void)
 {
@@ -61,7 +61,7 @@ static void stop(const char *what, const char *hint, unsigned code)
         }
         *o = 0;
         mini_text(t, 12, 122, 0x5294);
-        mini_text("Mini test 5", 12, 140, 0x294A);
+        mini_text("Mini test 6", 12, 140, 0x294A);
     }
     for (;;) { }
 }
@@ -117,7 +117,7 @@ void boot_main(void)
     tm[1] = 0; tm[3] = 0; tm[0] = 0; tm[2] = 0;   /* TM2+TM3: 16384 Hz SD time-out clock */
     tm[3] = 0x0084; tm[1] = 0x0083;
     cart_begin();
-    FRESULT r = f_mount(&volume, "", 1);
+    FRESULT r = f_mount(&mini_volume, "", 1);
     if (r == FR_NOT_READY) {
         *(volatile unsigned short *)0x04000050 = 0;
         *(volatile unsigned short *)0x04000000 = 0x0403;

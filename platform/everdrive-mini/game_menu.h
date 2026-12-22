@@ -27,8 +27,9 @@ static void Slot_CartBack(void)
         else if(down&(KEY_A|KEY_LEFT|KEY_RIGHT)){
             unsigned char old_save=save,old_clock=clock;
             if(!selected)clock^=1;else save=(save+(down&KEY_LEFT?4:1))%5;
-            f_mkdir("/SLOTADV");
-            if(!savesd_cfg_set(path+1,save,clock)){
+            unsigned stored;
+            mini_careful(1);f_mkdir("/SLOTADV");stored=savesd_cfg_set(path+1,save,clock);mini_careful(0);
+            if(!stored){
                 save=old_save;clock=old_clock;
                 Slot_Message("Options could not be saved","Check card space");wait_btn();
             }

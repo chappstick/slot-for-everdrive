@@ -60,7 +60,7 @@ void diag_run(void)
     char t[32], *o;
     volatile u16 *mem = (volatile u16 *)0x08300000;
     mini_clear();
-    o = hx(st(t, "Mini test 5   wait "), diag_wait, 4); *o = 0; mini_text(t, 4, 2, 0x7FFF);
+    o = hx(st(t, "Mini test 6   wait "), diag_wait, 4); *o = 0; mini_text(t, 4, 2, 0x7FFF);
     for (int row = 0; row < 2; row++) {
         o = t;
         for (int i = 0; i < 6; i++) { o = hx(o, diag_entry[row * 6 + i], 4); if (i < 5) *o++ = ' '; }

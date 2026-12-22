@@ -12,6 +12,11 @@
 - A game's save goes into the cartridge before the records name that game, so losing power mid-load cannot
   attach one game's save to another.
 
+- Shelf switching (test 6): each shelf's artwork folder is read once to record where every picture starts. Before, each
+  picture was opened by path, which searched the folder again. The visible carts load first and the rest stream in the
+  background, and the last shelf is saved after a pause. In the emulator model, opening a 126-game shelf went from
+  about 1,300 SD read commands to about 115.
+
 ## Hardware findings
 
 Tested on an X5 Mini (FPGA version register `0x0103`) in an Analogue Pocket with firmware 3.0.
@@ -22,7 +27,8 @@ Tested on an X5 Mini (FPGA version register `0x0103`) in an Analogue Pocket with
 - **Bus pauses.** Pauses were added around register accesses while looking for that fault. The diagnostic showed
   they were not the cause. They remain as a precaution.
 - **Checked I/O.** Because of the reports of corrupted files on some Pockets, single-sector reads are done twice and
-  compared, and writes are read back. Save files are reread in full before they replace the old one.
+  compared, and writes are read back. Since test 6 this is off while only browsing, when a bad read can do no more
+  than spoil a picture. Writes are refused in that state, and the cached sector is dropped before it is turned back on. Save files are reread in full before they replace the old one.
 
 If the card does not answer, the menu runs `diag.c`, which tries twelve methods and prints the results.
 
@@ -35,6 +41,7 @@ If the card does not answer, the menu runs `diag.c`, which tries twelve methods 
 | 3 | Bus pauses and a slower fallback. Same failure |
 | 4 | Diagnostic screen. Showed which reset works |
 | 5 | Corrected reset, checked I/O. Boots, launches a game and keeps its save |
+| 6 | Faster shelf switching. Running on the same hardware, no problems reported so far |
 
 ## Emulator model
 

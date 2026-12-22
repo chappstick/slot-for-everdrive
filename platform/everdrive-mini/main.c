@@ -12,6 +12,7 @@
 #include "rtc.h"
 #include "cart/cart.h"
 #include "mini.h"
+extern FATFS mini_volume;
 
 /* The shared renderer uses this name for the EverDrive layout (four shelves,
    Chunky default, PSRAM map below 8 MiB); the Mini follows the same layout. */
@@ -134,8 +135,10 @@ static unsigned SD_list_MENU(unsigned index,unsigned select,unsigned recent)
     }
     Slot_FadeBlack();mini_audio_idle();
     REG_BLDCNT=0;REG_BLDY=0;
+    mini_careful(1);
     error=platform?mini_launch_emulated(mini_emulators[platform],path):mini_launch_gba(path);
     /* Only reached when nothing was loaded: the menu is still intact. */
+    mini_careful(0);
     slot_frame=(uint16_t*)pReadCache;Slot_InvalidateFast();
     Slot_Message("Game did not start",error);wait_btn();
     return 0;

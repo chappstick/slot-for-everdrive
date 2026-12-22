@@ -28,10 +28,17 @@ static DRESULT io_leave(unsigned short ime, int failed)
 unsigned mini_io_mismatch;
 static unsigned char check[512] __attribute__((aligned(4)));
 static int batching;
+static int careful = 1;
+extern FATFS mini_volume;
+void mini_careful(int on)
+{
+    if (on && !careful) mini_volume.winsect = 0xFFFFFFFF;
+    careful = on;
+}
 static int same(const unsigned char *a) { for (int i = 0; i < 512; i++) if (a[i] != check[i]) return 0; return 1; }
 static int read_checked(DWORD sector, BYTE *out, UINT count)
 {
-    if (count != 1) return sd_read_safe(sector, out, count);
+    if (count != 1 || !careful) return sd_read_safe(sector, out, count);
     for (int t = 0; t < 4; t++) {
         if (sd_read_safe(sector, out, 1) || sd_read_safe(sector, check, 1)) return 1;
         if (same(out)) return 0;
@@ -41,6 +48,7 @@ static int read_checked(DWORD sector, BYTE *out, UINT count)
 }
 static int write_checked(DWORD sector, const BYTE *in, UINT count)
 {
+    if (!careful) return 1;
     if (batching) return sd_write(sector, in, count);   /* savesd.c rereads the whole file itself */
     for (int t = 0; t < 4; t++) {
         UINT i = 0;

@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-extern uint8_t *edm_card, edm_sram[]; extern uint32_t edm_card_sectors, edm_bad, edm_reads, edm_writes, edm_failread; extern int edm_sealed, edm_hard;
+extern uint8_t *edm_card, edm_sram[]; extern uint32_t edm_card_sectors, edm_bad, edm_reads, edm_writes, edm_failread; extern uint32_t edm_secs; extern int edm_sealed, edm_hard;
 void edm_attach(struct GBA*, const uint8_t *, size_t);
 static void quiet(struct mLogger *l, int c, enum mLogLevel lv, const char *f, va_list a) { (void)l;(void)c; if (lv & (mLOG_FATAL)) { vfprintf(stderr, f, a); fputc('\n', stderr); } }
 static mColor fb[240*160];
@@ -23,6 +23,7 @@ int main(int c, char **v) {
 	static const char *kn[] = { "a","b","select","start","right","left","up","down","r","l" }; int fr = 0;
 	for (int i = 4; i < c; i++) {
 		char *p = strchr(v[i], ':'); *p++ = 0;
+		if (!strcmp(v[i], "mark")) { printf("%-10s frame %5d  opens %5u  sectors %6u  writes %4u\n", p, fr, edm_reads, edm_secs, edm_writes); continue; }
 		if (!strcmp(v[i], "shot")) { char q[99]; snprintf(q, 99, "%s.ppm", p); shot(q); continue; } if (!strcmp(v[i], "failread")) { edm_failread = atoi(p); continue; }
 		int k = 0; for (int j = 0; j < 10; j++) if (!strcmp(v[i], kn[j])) k = 1 << j;
 		if (!strcmp(v[i], "untilseal")) { int s = edm_sealed, m = atoi(p), j = 0; while (edm_sealed == s && j++ < m) { core->setKeys(core, 0); step(core); fr++; } printf("seal after %d frames (%s)\n", j, edm_sealed > s ? "yes" : "NO"); continue; }

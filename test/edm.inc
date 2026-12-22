@@ -4,7 +4,7 @@
 #include <string.h>
 #include <mgba/internal/gba/cart/gpio.h>
 int edm_on; uint8_t *edm_card; uint32_t edm_card_sectors; uint8_t edm_sram[0x40000];
-uint32_t edm_bad, edm_reads, edm_writes, edm_failread; int edm_sealed; uint16_t edm_cfg = 3;
+uint32_t edm_secs, edm_bad, edm_reads, edm_writes, edm_failread; int edm_sealed; uint16_t edm_cfg = 3;
 static int keyed, ie_warn; static uint16_t sdcfg;
 #define BAD(...) do { edm_bad++; if (edm_bad < 30) { fprintf(stderr, "EDM: " __VA_ARGS__); fputc('\n', stderr); } } while (0)
 /* command line */
@@ -72,7 +72,7 @@ static unsigned reg_rd(unsigned r) {
 	case 10: return cs;
 	case 9:
 		if (sdcfg & 8) { if (stream != 1) { rpos = -2; return 0; } if (edm_failread && sec == edm_failread) { rpos = -2; return 0; }
-			memcpy(rb, edm_card + (size_t) (sec % edm_card_sectors) * 512, 512); sec++; rpos = 0; return 0; }
+			memcpy(rb, edm_card + (size_t) (sec % edm_card_sectors) * 512, 512); sec++; edm_secs++; rpos = 0; return 0; }
 		{ unsigned v = ds & 0xFFFF; for (int i = clocks(); i--;) dnib(-1); return v; }
 	case 11: { unsigned v = crcram[crcpos & 511] | crcram[(crcpos + 1) & 511] << 8; crcpos += 2; return v; }
 	default: return 0;
