@@ -16,8 +16,9 @@ other people. Please support the original projects.
 | **Jeffrey Pfau** and contributors | [mGBA](https://github.com/mgba-emu/mgba), used for testing (`test/` only) | MPL-2.0 |
 | EZ-FLASH, Sterophonick and others | Work that DS Style builds on | see `licenses/slot-advance-NOTICE.md` |
 
-The Mini port was written by Claude (Anthropic) and directed and tested on real
-hardware by the owner of this repository.
+The Mini port was made with the help of Claude Code (Anthropic), which wrote the
+port code. It was directed and tested on real hardware by the owner of this
+repository.
 
 Full notices are in `licenses/`. The original slot. advance notice is
 `licenses/slot-advance-NOTICE.md`; it also covers parts not included here.

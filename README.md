@@ -7,6 +7,8 @@ stock menu with a shelf of cartridges with label art, favourites and themes.
 slot. is by Brandon Kowalski and contributors, with art by Markus. slot. advance is by FrankieT19.
 The EverDrive Mini hardware code comes from Warp Drive by Sergio Ayala. See [CREDITS.md](CREDITS.md).
 
+**Made with the help of [Claude Code](https://claude.com/claude-code).**
+
 > **Experimental. Back up your SD card first.** Please do not send bug reports about this port to
 > the original authors.
 
