@@ -45,16 +45,29 @@ and Analogue changed the cartridge timing in 2.6.0.
 - Up to 512 games per shelf; file names must be under 100 characters.
 - *Settings > About* shows "SD retries" if any SD read or write had to be repeated. It should not appear.
 
-## Label art
+## Labels
 
-Choose labels with [Cart Studio](https://studio.slot-cfw.fyi/), then convert its `Labels` folder or ZIP:
+The menu cannot read PNG or JPG files. Each game needs a picture of its whole cartridge as a
+**16-bit RGB555 BMP** with the **same file name as the game**:
+
+| System | Picture size | Goes in |
+|---|---|---|
+| GBA | 120 x 71 | `SYSTEM/SLOT/CARTS/GBA` and `SYSTEM/SLOT/CARTS_FLAT/GBA` |
+| GB | 104 x 112 | `SYSTEM/SLOT/CARTS/GB` and `SYSTEM/SLOT/CARTS_FLAT/GB` |
+| GBC | 104 x 112 | `SYSTEM/SLOT/CARTS/GBC` and `SYSTEM/SLOT/CARTS_FLAT/GBC` |
+
+You do not have to make these by hand. Choose labels with [Cart Studio](https://studio.slot-cfw.fyi/), then
+convert its `Labels` folder or ZIP on a Mac, Windows or Linux computer with Python 3:
 
 ```sh
-pip install pillow
+python3 -m pip install pillow
 python3 tools/make_labels.py Labels.zip out
 ```
 
-Copy the folders in `out/SYSTEM/SLOT` to `SYSTEM/SLOT` on the card. No label art is included here.
+Copy the three folders in `out/SYSTEM/SLOT` into `SYSTEM/SLOT` on the card.
+
+**[Full label guide](docs/LABELS.md):** using your own images, the exact format, and what to check if a label
+does not show. No label art is included here.
 
 ## Build
 
